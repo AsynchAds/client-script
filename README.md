@@ -1,3 +1,4 @@
+[![Sponsor](https://cdn.asynchads.com/nl/banner/pl_14209da139eb01a293dfd6a1.png)](https://cdn.asynchads.com/nl/click/pl_14209da139eb01a293dfd6a1)
 # AsynchAds Client Script (`content.js`)
 
 The lightweight, zero-cookie client-side script used to render contextual sponsorships on publisher websites.
