@@ -1,11 +1,16 @@
-/*! AsynchAds Client Tag | MIT License | https://asynchads.com */
-
 (function () {
   if (window.__asynchads_initialized) return;
   window.__asynchads_initialized = true;
 
   const firedImpressionIds = new Set();
-  const engineOrigin = "https://cdn.asynchads.com";
+  const scriptOrigin = (() => {
+    try {
+      return document.currentScript ? new URL(document.currentScript.src).origin : "";
+    } catch (e) {
+      return "";
+    }
+  })();
+  const engineOrigin = scriptOrigin || "https://cdn.asynchads.com";
 
   function sendTrackingBeacon(url, payload) {
     let trackingUrl;
@@ -26,7 +31,7 @@
       return;
     }
 
-    if (!["/a", "/v", "/api/v1/telemetry/action", "/api/v1/telemetry/view"].includes(trackingUrl.pathname) ||
+    if (!["/v", "/api/v1/telemetry/view"].includes(trackingUrl.pathname) ||
         !body || !body.p || !body.c || !body.n || !body.s || !body.t) {
       console.warn("AsynchAds: tracking request is missing required parameters.");
       return;
@@ -70,6 +75,13 @@
       const raw = localStorage.getItem('_a_freq');
       const ledger = raw ? JSON.parse(raw) : {};
       const now = Date.now();
+      const day = 86400000;
+      Object.keys(ledger).forEach(id => {
+        const entry = ledger[id];
+        if (!entry || !Number.isFinite(entry.ts) || now - entry.ts >= day) {
+          delete ledger[id];
+        }
+      });
       const current = ledger[campaignId] || { count: 0, ts: now };
 
       ledger[campaignId] = { count: current.count + 1, ts: now };
@@ -86,12 +98,55 @@
     }
   }
 
+  function getClickRedirectUrl(value) {
+    try {
+      const url = new URL(value);
+      if (
+        url.protocol !== "https:" ||
+        url.origin !== engineOrigin ||
+        !["/a", "/c"].includes(url.pathname)
+      ) return "";
+      return url.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function isOpaqueColor(color) {
+    if (!color || color === "transparent") return false;
+    const rgba = color.match(/^rgba\([^)]*,\s*([\d.]+)(%)?\s*\)$/i);
+    if (rgba) return rgba[2] ? Number(rgba[1]) >= 100 : Number(rgba[1]) >= 1;
+    const modernAlpha = color.match(/\/\s*([\d.]+)(%)?\s*\)$/);
+    if (modernAlpha) {
+      const alpha = Number(modernAlpha[1]);
+      return modernAlpha[2] ? alpha >= 100 : alpha >= 1;
+    }
+    return true;
+  }
+
+  function getHostBackgroundColor(container) {
+    for (let element = container; element; element = element.parentElement) {
+      const backgroundColor = window.getComputedStyle(element).backgroundColor;
+      if (isOpaqueColor(backgroundColor)) return backgroundColor;
+    }
+    return "";
+  }
+
+  function applyHostTheme(container, rendered) {
+    const hostStyle = window.getComputedStyle(container);
+    if (hostStyle.color) rendered.style.color = hostStyle.color;
+    if (hostStyle.fontFamily) rendered.style.fontFamily = hostStyle.fontFamily;
+    const backgroundColor = getHostBackgroundColor(container);
+    if (backgroundColor) rendered.style.backgroundColor = backgroundColor;
+  }
+
   function hydrateComponent() {
-    const selector = "#AA-container:not([data-loaded])";
+    const selector = "[data-asynch-id]:not([data-loaded]), #AA-container:not([data-loaded])";
     document.querySelectorAll(selector).forEach(container => {
       const pubId = container.getAttribute("data-asynch-id") || container.getAttribute("data-pub-id");
+      const placementId = container.getAttribute("data-placement-id");
       const format = container.getAttribute("data-asynch-format") || container.getAttribute("data-format") || "card";
-      if (!pubId) return;
+      if (!pubId && !placementId) return;
 
       container.setAttribute("data-loaded", "true");
 
@@ -106,8 +161,11 @@
 
       const excluded = getExcludedCampaigns(3);
       const excludeParam = excluded.length ? `&exclude=${encodeURIComponent(excluded.join(','))}` : '';
+      const renderUrl = placementId
+        ? `${engineOrigin}/serve/${encodeURIComponent(placementId)}`
+        : `${engineOrigin}/v1/cdn/render?pub_id=${encodeURIComponent(pubId)}&format=${encodeURIComponent(format)}${excludeParam}`;
 
-      fetch(`${engineOrigin}/v1/cdn/render?pub_id=${encodeURIComponent(pubId)}&format=${encodeURIComponent(format)}${excludeParam}`, {
+      fetch(renderUrl, {
         referrerPolicy: "strict-origin-when-cross-origin"
       })
         .then(res => res.status === 200 ? res.json() : null)
@@ -116,17 +174,28 @@
             container.style.display = "none";
             return;
           }
+          if (ad.empty === true) {
+            container.replaceChildren();
+            container.style.display = "none";
+            return;
+          }
 
-          const campaignUrl = safeHttpUrl(ad.clickUrl);
+          if (ad.autoResponsive === true && !placementId) {
+            container.setAttribute("data-aa-auto-fit", "true");
+            container.style.containerType = "inline-size";
+          }
+          const campaignUrl = getClickRedirectUrl(ad.clickUrl);
           const destinationUrl = safeHttpUrl(ad.destinationUrl);
           const imageUrl = safeHttpUrl(ad.image);
-          if (!imageUrl || !destinationUrl) {
+          const tenantFallback = ad.tenantFallback === true;
+          if ((!imageUrl && !tenantFallback) || !destinationUrl ||
+              (tenantFallback && !["card", "inline"].includes(format))) {
             container.style.display = "none";
             return;
           }
           const attribution = (className, label) => {
             const linkElem = document.createElement("a");
-            linkElem.href = "https://asynchads.com/#advertisers";
+            linkElem.href = "https://asynchads.com/advertisers";
             linkElem.target = "_blank";
             linkElem.rel = "noopener";
             linkElem.className = className;
@@ -159,31 +228,96 @@
 
           const link = className => {
             const element = document.createElement("a");
-            element.href = destinationUrl;
+            element.href = campaignUrl || destinationUrl;
             element.target = "_blank";
             element.rel = "noopener sponsored nofollow";
-            element.referrerPolicy = "no-referrer";
+            element.referrerPolicy = campaignUrl ? "strict-origin-when-cross-origin" : "no-referrer";
             element.className = className;
-
-            element.addEventListener("click", () => handleUserInteraction(campaignUrl, ad.clickPayload));
-
             return element;
           };
 
-          function handleUserInteraction(url, payload) {
-            if (url) sendTrackingBeacon(url, payload);
-          }
-
+          const layoutConfig = ad.layoutConfig && typeof ad.layoutConfig === "object"
+            ? ad.layoutConfig
+            : {};
+          const applyLayoutConfig = element => {
+            const style = element.style;
+            const width = layoutConfig.width === "100%"
+              ? "100%"
+              : Number.isFinite(layoutConfig.width) ? `${layoutConfig.width}px` : "";
+            const maxWidth = layoutConfig.maxWidth || width;
+            style.width = width;
+            style.maxWidth = layoutConfig.responsive === false || maxWidth === "auto"
+              ? maxWidth
+              : `min(${maxWidth}, 100%)`;
+            style.minHeight = layoutConfig.minHeight || "";
+            style.borderRadius = layoutConfig.borderRadius || "8px";
+            style.padding = layoutConfig.padding || "12px";
+            style.flexDirection = layoutConfig.direction === "horizontal" ? "row" : "column";
+            if (layoutConfig.theme === "dark") {
+              style.backgroundColor = "#111827";
+              style.color = "#f9fafb";
+            } else if (layoutConfig.theme === "light") {
+              style.backgroundColor = "#ffffff";
+              style.color = "#111827";
+            }
+            const colors = layoutConfig.theme === "custom" ? layoutConfig.customColors || {} : {};
+            if (colors.bg) style.backgroundColor = colors.bg;
+            if (colors.text) style.color = colors.text;
+            if (colors.border) style.borderColor = colors.border;
+            if (style.setProperty) {
+              if (colors.bg) style.setProperty("--aa-bg", colors.bg);
+              if (colors.text) style.setProperty("--aa-text", colors.text);
+              if (colors.border) style.setProperty("--aa-border", colors.border);
+              if (colors.accent) style.setProperty("--aa-accent", colors.accent);
+            }
+          };
+          const shouldShowBranding = ad.watermark === true ||
+            (layoutConfig.showBranding !== false && !ad.removeBranding);
           let rendered;
-          if (format === "card") {
+          if (ad.adFormat === "image") {
+            rendered = document.createElement("div");
+            rendered.className = "ui-content-display-banner";
+            const campaignLink = link("ui-content-display-banner-link");
+            const bannerImage = image(ad.image, ad.title, "ui-content-display-banner-image");
+            if (Number.isFinite(layoutConfig.width) && Number.isFinite(layoutConfig.height)) {
+              bannerImage.width = layoutConfig.width;
+              bannerImage.height = layoutConfig.height;
+            }
+            bannerImage.style.width = "100%";
+            bannerImage.style.height = layoutConfig.responsive !== false ||
+              layoutConfig.height === "auto" || !layoutConfig.height
+              ? "auto"
+              : `${layoutConfig.height}px`;
+            bannerImage.style.aspectRatio = Number.isFinite(layoutConfig.width) &&
+              Number.isFinite(layoutConfig.height)
+              ? `${layoutConfig.width} / ${layoutConfig.height}`
+              : "";
+            bannerImage.style.objectFit = layoutConfig.objectFit === "contain" ? "contain" : "cover";
+            campaignLink.append(bannerImage);
+            rendered.append(campaignLink);
+            if (shouldShowBranding) {
+              const badge = document.createElement("span");
+              badge.className = "ui-content-display-badge";
+              badge.textContent = "Ad";
+              rendered.append(badge);
+            }
+            applyLayoutConfig(rendered);
+          } else if (format === "card") {
             rendered = document.createElement("div");
             rendered.className = "ui-content-card";
             const sponsored = document.createElement("span");
             sponsored.className = "ui-content-sponsored";
-            sponsored.textContent = "SPONSORED";
+            sponsored.textContent = tenantFallback ? "PROMOTION" : "SPONSORED";
             const campaignLink = link("ui-content-link");
+            campaignLink.style.flexDirection = layoutConfig.direction === "horizontal" ? "row" : "column";
             campaignLink.setAttribute("aria-label", `Sponsored: ${ad.title || "advertisement"}`);
-            campaignLink.append(image(ad.image, ad.title, "ui-content-image"));
+            if (imageUrl && layoutConfig.imageWidth !== 0) {
+              const icon = image(ad.image, ad.title,
+                ad.campaignId === "house_ad" ? "ui-content-image ui-content-house-image" : "ui-content-image");
+              if (Number.isFinite(layoutConfig.imageWidth)) icon.style.width = `${layoutConfig.imageWidth}px`;
+              if (Number.isFinite(layoutConfig.imageHeight)) icon.style.height = `${layoutConfig.imageHeight}px`;
+              campaignLink.append(icon);
+            }
             const content = document.createElement("div");
             content.className = "ui-content-body";
             const title = document.createElement("span");
@@ -192,16 +326,25 @@
             const description = document.createElement("p");
             description.className = "ui-content-description";
             description.textContent = ad.description || "";
-            content.append(title, description);
+            const callToAction = document.createElement("span");
+            callToAction.className = "ui-content-card-cta";
+            callToAction.textContent = layoutConfig.ctaText || (ad.campaignId === "house_ad"
+              ? "→ asynchads.com/advertisers"
+              : tenantFallback ? "Try free →" : "Learn more →");
+            content.append(title, description, callToAction);
             campaignLink.append(content);
-            rendered.append(sponsored, campaignLink, attribution("ui-content-attribution", "Ads by "));
+            rendered.append(sponsored, campaignLink);
+            if (ad.campaignId === "house_ad" || shouldShowBranding) {
+              rendered.append(attribution("ui-content-attribution", "Ads by "));
+            }
           } else if (format === "inline") {
             rendered = document.createElement("div");
             rendered.className = "ui-content-inline";
             const campaignLink = link("ui-content-inline-link");
+            campaignLink.style.flexDirection = layoutConfig.direction === "vertical" ? "column" : "row";
             const badge = document.createElement("span");
             badge.className = "badge-promoted";
-            badge.textContent = "Sponsor";
+            badge.textContent = tenantFallback ? "Promo" : "Sponsor";
             const text = document.createElement("span");
             text.className = "ui-content-inline-body";
             const title = document.createElement("span");
@@ -212,8 +355,24 @@
             description.textContent = ad.description ? ` — ${ad.description}` : "";
             text.append(title, description);
             campaignLink.setAttribute("aria-label", `Sponsored: ${ad.title || "advertisement"}`);
-            campaignLink.append(badge, image(ad.image, ad.title, "ui-content-inline-image"), text);
-            rendered.append(campaignLink, attribution("ui-content-attribution-sm", ""));
+            campaignLink.append(badge);
+            if (imageUrl && layoutConfig.imageWidth !== 0) {
+              const inlineImage = image(ad.image, ad.title,
+                ad.campaignId === "house_ad"
+                  ? "ui-content-inline-image ui-content-house-image"
+                  : "ui-content-inline-image");
+              if (Number.isFinite(layoutConfig.imageWidth)) inlineImage.style.width = `${layoutConfig.imageWidth}px`;
+              if (Number.isFinite(layoutConfig.imageHeight)) inlineImage.style.height = `${layoutConfig.imageHeight}px`;
+              campaignLink.append(inlineImage);
+            }
+            if (ad.campaignId === "house_ad") {
+              description.textContent += " → asynchads.com/advertisers";
+            }
+            campaignLink.append(text);
+            rendered.append(campaignLink);
+            if (ad.campaignId === "house_ad" || shouldShowBranding) {
+              rendered.append(attribution("ui-content-attribution-sm", "Ads by "));
+            }
           } else if (format === "banner") {
             rendered = document.createElement("div");
             rendered.className = "ui-content-banner";
@@ -224,11 +383,16 @@
             source.media = "(max-width: 480px)";
             picture.append(source, image(ad.desktopImg || ad.image, ad.title, "ui-content-graphic"));
             campaignLink.append(picture);
-            rendered.append(campaignLink, attribution("ui-content-attribution", "Ads by "));
+            rendered.append(campaignLink);
+            if (ad.campaignId === "house_ad" || shouldShowBranding) {
+              rendered.append(attribution("ui-content-attribution", "Ads by "));
+            }
           } else {
             container.style.display = "none";
             return;
           }
+          applyHostTheme(container, rendered);
+          if (placementId && ad.adFormat !== "image") applyLayoutConfig(rendered);
           container.replaceChildren(rendered);
 
           if (ad.impressionBeacon) {
