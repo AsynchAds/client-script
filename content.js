@@ -3,6 +3,8 @@
   window.__asynchads_initialized = true;
 
   const firedImpressionIds = new Set();
+  const inMemoryFrequency = new Map();
+  let localFrequencyUnavailable = false;
   const scriptOrigin = (() => {
     try {
       return document.currentScript ? new URL(document.currentScript.src).origin : "";
@@ -56,24 +58,47 @@
     });
   }
 
-  function getExcludedCampaigns(maxPerDay = 3) {
+  function readFrequencyLedger(noStorage) {
+    if (noStorage || localFrequencyUnavailable) {
+      return Object.fromEntries(inMemoryFrequency);
+    }
     try {
       const raw = localStorage.getItem('_a_freq');
-      const ledger = raw ? JSON.parse(raw) : {};
-      const now = Date.now();
-      const day = 86400000;
-
-      return Object.keys(ledger).filter(cmpId => {
-        return (now - ledger[cmpId].ts < day) && ledger[cmpId].count >= maxPerDay;
-      });
-    } catch (e) { return []; }
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      localFrequencyUnavailable = true;
+      return Object.fromEntries(inMemoryFrequency);
+    }
   }
 
-  function recordImpression(campaignId) {
+  function writeFrequencyLedger(ledger, noStorage) {
+    if (noStorage || localFrequencyUnavailable) {
+      inMemoryFrequency.clear();
+      Object.entries(ledger).forEach(([id, entry]) => inMemoryFrequency.set(id, entry));
+      return;
+    }
+    try {
+      localStorage.setItem('_a_freq', JSON.stringify(ledger));
+    } catch (e) {
+      localFrequencyUnavailable = true;
+      inMemoryFrequency.clear();
+      Object.entries(ledger).forEach(([id, entry]) => inMemoryFrequency.set(id, entry));
+    }
+  }
+
+  function getExcludedCampaigns(maxPerDay = 3, noStorage = false) {
+    const ledger = readFrequencyLedger(noStorage);
+    const now = Date.now();
+    const day = 86400000;
+    return Object.keys(ledger).filter(cmpId =>
+      now - ledger[cmpId].ts < day && ledger[cmpId].count >= maxPerDay
+    );
+  }
+
+  function recordImpression(campaignId, noStorage = false) {
     try {
       if (!campaignId || campaignId === 'house_ad') return;
-      const raw = localStorage.getItem('_a_freq');
-      const ledger = raw ? JSON.parse(raw) : {};
+      const ledger = readFrequencyLedger(noStorage);
       const now = Date.now();
       const day = 86400000;
       Object.keys(ledger).forEach(id => {
@@ -83,9 +108,12 @@
         }
       });
       const current = ledger[campaignId] || { count: 0, ts: now };
-
-      ledger[campaignId] = { count: current.count + 1, ts: now };
-      localStorage.setItem('_a_freq', JSON.stringify(ledger));
+      const expired = !Number.isFinite(current.ts) || now - current.ts >= day;
+      ledger[campaignId] = {
+        count: expired ? 1 : current.count + 1,
+        ts: expired ? now : current.ts
+      };
+      writeFrequencyLedger(ledger, noStorage);
     } catch (e) {}
   }
 
@@ -146,6 +174,8 @@
       const pubId = container.getAttribute("data-asynch-id") || container.getAttribute("data-pub-id");
       const placementId = container.getAttribute("data-placement-id");
       const format = container.getAttribute("data-asynch-format") || container.getAttribute("data-format") || "card";
+      const noStorage = container.getAttribute("data-no-storage") === "true" ||
+        (window.AsynchAdsConfig && window.AsynchAdsConfig.noStorage === true);
       if (!pubId && !placementId) return;
 
       container.setAttribute("data-loaded", "true");
@@ -159,7 +189,7 @@
         document.head.appendChild(linkElem);
       }
 
-      const excluded = getExcludedCampaigns(3);
+      const excluded = getExcludedCampaigns(3, noStorage);
       const excludeParam = excluded.length ? `&exclude=${encodeURIComponent(excluded.join(','))}` : '';
       const renderUrl = placementId
         ? `${engineOrigin}/serve/${encodeURIComponent(placementId)}`
@@ -396,7 +426,7 @@
           container.replaceChildren(rendered);
 
           if (ad.impressionBeacon) {
-            const fireImpression = () => logViewMetric(ad);
+            const fireImpression = () => logViewMetric(ad, noStorage);
 
             if ("IntersectionObserver" in window) {
               const observer = new IntersectionObserver(entries => {
@@ -426,11 +456,11 @@
     hydrateComponent();
   }
 
-  function logViewMetric(ad) {
+  function logViewMetric(ad, noStorage) {
     const impressionId = ad.impressionId || (ad.impressionPayload && ad.impressionPayload.n) || ad.impressionBeacon;
     if (firedImpressionIds.has(impressionId)) return;
     firedImpressionIds.add(impressionId);
-    if (ad.campaignId) recordImpression(ad.campaignId);
+    if (ad.campaignId) recordImpression(ad.campaignId, noStorage);
     sendTrackingBeacon(ad.impressionBeacon, ad.impressionPayload);
   }
 
