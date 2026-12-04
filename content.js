@@ -64,7 +64,17 @@
     }
     try {
       const raw = localStorage.getItem('_a_freq');
-      return raw ? JSON.parse(raw) : {};
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      return Object.fromEntries(Object.entries(parsed).filter(([, entry]) =>
+        entry &&
+        typeof entry === 'object' &&
+        !Array.isArray(entry) &&
+        Number.isFinite(entry.count) &&
+        entry.count >= 0 &&
+        Number.isFinite(entry.ts)
+      ));
     } catch (e) {
       localFrequencyUnavailable = true;
       return Object.fromEntries(inMemoryFrequency);
@@ -177,6 +187,13 @@
       const noStorage = container.getAttribute("data-no-storage") === "true" ||
         (window.AsynchAdsConfig && window.AsynchAdsConfig.noStorage === true);
       if (!pubId && !placementId) return;
+      const previewRequested = (() => {
+        try {
+          return new URLSearchParams(window.location.search).get("asynch_preview") === "1";
+        } catch (e) {
+          return false;
+        }
+      })();
 
       container.setAttribute("data-loaded", "true");
 
@@ -191,9 +208,10 @@
 
       const excluded = getExcludedCampaigns(3, noStorage);
       const excludeParam = excluded.length ? `&exclude=${encodeURIComponent(excluded.join(','))}` : '';
+      const previewParam = previewRequested ? "asynch_preview=1" : "";
       const renderUrl = placementId
-        ? `${engineOrigin}/serve/${encodeURIComponent(placementId)}`
-        : `${engineOrigin}/v1/cdn/render?pub_id=${encodeURIComponent(pubId)}&format=${encodeURIComponent(format)}${excludeParam}`;
+        ? `${engineOrigin}/serve/${encodeURIComponent(placementId)}${previewParam ? `?${previewParam}` : ""}`
+        : `${engineOrigin}/v1/cdn/render?pub_id=${encodeURIComponent(pubId)}&format=${encodeURIComponent(format)}${excludeParam}${previewParam ? `&${previewParam}` : ""}`;
 
       fetch(renderUrl, {
         referrerPolicy: "strict-origin-when-cross-origin"
@@ -210,6 +228,26 @@
             return;
           }
 
+          if (ad.diagnosticPreview === true) {
+            const preview = document.createElement("div");
+            preview.className = "ui-content-card aa-setup-preview";
+            preview.setAttribute("role", "status");
+            preview.textContent = ad.message || "AsynchAds Connected — Activate a campaign in your dashboard to go live.";
+            preview.style.boxSizing = "border-box";
+            preview.style.width = "min(330px, 100%)";
+            preview.style.maxWidth = "100%";
+            preview.style.padding = "12px 14px";
+            preview.style.border = "1px solid #28543d";
+            preview.style.borderRadius = "8px";
+            preview.style.background = "rgba(12, 23, 17, .92)";
+            preview.style.color = "#b7c8bd";
+            preview.style.font = "500 13px/1.5 system-ui, sans-serif";
+            preview.style.textAlign = "center";
+            container.replaceChildren(preview);
+            container.style.display = "";
+            return;
+          }
+
           if (ad.autoResponsive === true && !placementId) {
             container.setAttribute("data-aa-auto-fit", "true");
             container.style.containerType = "inline-size";
@@ -218,7 +256,13 @@
           const destinationUrl = safeHttpUrl(ad.destinationUrl);
           const imageUrl = safeHttpUrl(ad.image);
           const tenantFallback = ad.tenantFallback === true;
-          if ((!imageUrl && !tenantFallback) || !destinationUrl ||
+          const layoutConfig = ad.layoutConfig && typeof ad.layoutConfig === "object"
+            ? ad.layoutConfig
+            : {};
+          const textOnlyNative = !imageUrl &&
+            ["card", "inline"].includes(format) &&
+            ad.adFormat !== "image";
+          if ((!imageUrl && !tenantFallback && !textOnlyNative) || !destinationUrl ||
               (tenantFallback && !["card", "inline"].includes(format))) {
             container.style.display = "none";
             return;
@@ -266,9 +310,6 @@
             return element;
           };
 
-          const layoutConfig = ad.layoutConfig && typeof ad.layoutConfig === "object"
-            ? ad.layoutConfig
-            : {};
           const applyLayoutConfig = element => {
             const style = element.style;
             const width = layoutConfig.width === "100%"
@@ -353,9 +394,11 @@
             const title = document.createElement("span");
             title.className = "ui-content-title";
             title.textContent = ad.title || "";
+            title.title = ad.title || "";
             const description = document.createElement("p");
             description.className = "ui-content-description";
             description.textContent = ad.description || "";
+            description.title = ad.description || "";
             const callToAction = document.createElement("span");
             callToAction.className = "ui-content-card-cta";
             callToAction.textContent = layoutConfig.ctaText || (ad.campaignId === "house_ad"
