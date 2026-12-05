@@ -1,54 +1,59 @@
                                                       (DEMO)Sponsored 
 [![Sponsor](https://cdn.asynchads.com/nl/banner/pl_14209da139eb01a293dfd6a1.png)](https://cdn.asynchads.com/nl/click/pl_14209da139eb01a293dfd6a1)
 
-# AsynchAds Client Script (`content.js`)
+# &lt;Asynch&gt; Ads — Client SDK
 
-The lightweight, zero-cookie client-side script used to render contextual sponsorships on publisher websites.
+The official lightweight (~4.5KB Brotli), zero-cookie client SDK and local test playground for AsynchAds — privacy-first ad-serving infrastructure for direct sponsorships across developer blogs, documentation sites, newsletters, and GitHub READMEs.
 
-We keep our client script publicly auditable so developers, open-source maintainers, and security teams can inspect every line of code before adding it to their sites.
+## What's Inside
 
-## Ethical Standards & User Respect
-- **We Respect Ad Blockers:** If a visitor uses an ad blocker (like uBlock Origin or Brave Shields), our script fails silently and hides the container cleanly. We never write evasion scripts, proxy workarounds, or retry loops to bypass user preferences.
-- **Zero Cookies & Optional Zero-Storage Mode (UK/EU Ready):** Does not set tracking cookies, track users across websites, or collect personal data. By default, frequency capping (`max 3 views` within a fixed 24-hour window from first impression) uses a simple local campaign counter in `localStorage` (`_a_freq`). For strict UK/EU ePrivacy compliance with zero device storage, set `data-no-storage="true"` on the container (or `window.AsynchAdsConfig = { noStorage: true }`) to use an in-memory session map only.
-- **Respecting Everyone:** Built to support independent creators and open-source maintainers without compromising the privacy or browsing experience of their visitors.
+- **`content.js`** — Zero-dependency vanilla JS tag that renders `card`, `inline`, and `banner` placements, inherits host site typography/colors, tracks viewable impressions via `IntersectionObserver` + `sendBeacon`, and enforces client-side frequency caps.
+- **`styles.css`** — Default stylesheet for `.ui-content-card`, `.ui-content-inline`, and `.ui-content-banner` units.
+- **`playground.html`** — Interactive local test harness for testing dark/light host themes, Custom CNAME origins, diagnostic previews, and `data-no-storage` mode.
 
-## Security & Performance Guarantees
-- **XSS-Safe DOM Rendering:** Builds all ad containers strictly using `document.createElement` and `textContent`—never `innerHTML`.
-- **Strict HTTPS Enforcement:** Validates all destination URLs, tracking beacons, and image assets to ensure they use `https://` before rendering.
-- **Lightweight & Non-Blocking:** Loads asynchronously (`async`) with zero external dependencies (~4.0 KB Brotli-compressed over the wire) so it never blocks page rendering or hurts Core Web Vitals.
-- **True Viewability:** Uses the native browser `IntersectionObserver` API to record an impression only when the ad container enters the viewport.
+## Quick Embed (Production)
 
-## Quick Integration
-
-Add a container element where you want the sponsorship to appear, followed by the async script tag:
+Drop a placement container and the async script anywhere on your page (or serve `content.js` from your own Custom CNAME subdomain for ad-blocker resilience):
 
 ```html
-<div id="AA-container" data-pub-id="YOUR_PUBLISHER_ID" data-format="card"></div>
-<script src="https://cdn.asynchads.com/content.js" async></script>
+<div data-placement-id="YOUR_PLACEMENT_ID" data-asynch-format="card"></div>
+<script src="https://cdn.asynchads.com/content.js" defer></script>
 ```
 
-### Optional Attributes & Configuration
-- `data-format` (`data-asynch-format`):
-  - `card` — Standard sidebar or footer card with image, title, and description.
-  - `inline` — Compact single-row text and icon placement for documentation or blog posts.
-  - `banner` — Responsive image banner (`desktopImg` / `mobileImg`).
-- `data-no-storage="true"` — Disables `localStorage` (`_a_freq`) completely and keeps frequency capping in memory only. You can also enable this globally before loading the script:
-  ```html
-  <script>window.AsynchAdsConfig = { noStorage: true };</script>
-  ```
+### Strict Zero-Storage Mode (UK/EU ePrivacy)
 
-## Single Page Applications (React, Next.js, Vue)
+By default, `content.js` uses zero cookies and stores only a local 24-hour campaign frequency counter (`_a_freq`) in `localStorage`. To disable all device storage and keep frequency caps strictly in memory:
 
-For client-side route transitions where containers mount after initial page load, re-run hydration manually:
-
-```javascript
-window.AsynchAdsInit?.();
+```html
+<div
+  data-placement-id="YOUR_PLACEMENT_ID"
+  data-asynch-format="card"
+  data-no-storage="true"
+></div>
+<script src="https://cdn.asynchads.com/content.js" defer></script>
 ```
 
-## Architecture Overview
-1. **Hydration:** On `DOMContentLoaded` (or immediately if the DOM is ready), the script locates unhydrated containers (`#AA-container` or `[data-asynch-id]`) and injects the base stylesheet (`styles.css`).
-2. **Contextual Fetch:** Requests an active campaign from `https://cdn.asynchads.com` using only the `pub_id` (or `placementId`), `format`, and locally excluded campaign IDs.
-3. **Telemetry:** Uses `navigator.sendBeacon` (with a `fetch` `keepalive` fallback) to record verified views and clicks without slowing down outbound navigation.
+## Running the Local Playground
+
+1. Clone this repository:
+   ```bash
+   git clone (https://github.com/Salman-Dev-Coder/AsynchAds-SDK-Playground.git)
+   cd AsynchAds-SDK-Playground
+   ```
+2. Serve the folder over HTTP (required so `fetch()` and relative `./styles.css` resolve cleanly):
+   ```bash
+   npx serve .
+   # or: python3 -m http.server 8080
+   ```
+3. Open `http://localhost:8080/playground.html`, enter a test Placement ID from(https://server.asynchads.com), and click **Apply & Reload**.
+
+## Contributing
+
+Pull requests improving browser compatibility, framework wrappers (React, Next.js, Astro, Vue), ad-blocker resilience, and edge-case test coverage are welcome!
+
+- **Core Maintainer:** [@Salman-Dev-Coder](https://github.com/Salman-Dev-Coder)
+- **SDK & Testing Collaborator:** [@rayhankhilji](https://github.com/rayhankhilji) (fixed 24-hour frequency window & `data-no-storage` in-memory mode)
+
 
 ## License
-MIT License — free to inspect, audit, and use with your AsynchAds publisher account.
+MIT License — free to inspect and audit.
