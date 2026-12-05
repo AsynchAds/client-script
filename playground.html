@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&lt;Asynch&gt; Ads — SDK Playground</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --panel: #111317;
+      --border: #262930;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #090a0c;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input { accent-color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1a1d24;
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    button.primary {
+      flex: 1;
+      background: var(--accent);
+      color: #050806;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover { filter: brightness(0.92); }
+    button:hover { border-color: #4b5563; }
+
+    /* Simulated Host Page Canvas */
+    .stage-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .host-stage {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 28px;
+      transition: background 0.2s, color 0.2s;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .host-stage.theme-dark {
+      background: #121418;
+      color: #e5e7eb;
+    }
+
+    .host-stage.theme-light {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .host-article-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .host-article-copy {
+      margin: 0 0 20px;
+      font-size: 14px;
+      opacity: 0.78;
+    }
+
+    .slot-box {
+      padding: 14px;
+      border: 1px dashed rgba(156, 163, 175, 0.35);
+      border-radius: 8px;
+      min-height: 72px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #090a0c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      overflow-x: auto;
+      color: #d1d5db;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .diag-item {
+      background: #090a0c;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    .diag-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>&lt;Asynch&gt;</span> Ads — Client SDK Playground</h1>
+    <div class="badge">Zero-Cookie · Local Harness</div>
+  </header>
+
+  <main>
+    <!-- Controls -->
+    <section class="card">
+      <h2>Placement Controls</h2>
+
+      <div class="field">
+        <label for="placementId">Placement ID (<code>data-placement-id</code>)</label>
+        <input type="text" id="placementId" placeholder="e.g. pl_test_12345" />
+      </div>
+
+      <div class="field">
+        <label for="format">Ad Format (<code>data-asynch-format</code>)</label>
+        <select id="format">
+          <option value="card">Card (Native Sidebar)</option>
+          <option value="inline">Inline (In-Article)</option>
+          <option value="banner">Banner (Display Image)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="scriptSrc">SDK / Custom CNAME Script URL</label>
+        <input type="text" id="scriptSrc" value="./content.js" />
+      </div>
+
+      <div class="field">
+        <label for="hostTheme">Simulated Host Page Theme</label>
+        <select id="hostTheme">
+          <option value="dark">Dark Host Site (#121418)</option>
+          <option value="light">Light Host Site (#ffffff)</option>
+        </select>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="noStorage" />
+        <span>Enable <code>data-no-storage="true"</code> (in-memory only)</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="debugMode" checked />
+        <span>Enable <code>data-asynch-debug="true"</code> diagnostic preview</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="primary" id="applyBtn" type="button">Apply &amp; Reload</button>
+        <button id="clearFreqBtn" type="button" title="Clear _a_freq from localStorage">Reset Freq</button>
+      </div>
+    </section>
+
+    <!-- Live Host Preview & Diagnostics -->
+    <section class="stage-wrapper">
+      <div id="hostStage" class="host-stage theme-dark">
+        <h3 class="host-article-title">Simulated Host Blog / Documentation Page</h3>
+        <p class="host-article-copy">
+          Your placement renders below using the host container's inherited typography and color scheme.
+        </p>
+        <div id="slotMount" class="slot-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Generated Embed Snippet</h2>
+        <pre id="snippetOutput"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Storage &amp; Runtime Diagnostics</h2>
+        <div class="diag-grid">
+          <div class="diag-item">
+            <span>Storage Mode</span>
+            <strong id="diagStorageMode">localStorage (_a_freq)</strong>
+          </div>
+          <div class="diag-item">
+            <span>Active _a_freq State</span>
+            <strong id="diagFreqState">Empty</strong>
+          </div>
+        </div>
+        <pre id="diagLog">Ready. Enter a Placement ID and click "Apply &amp; Reload".</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      placementId: document.getElementById("placementId"),
+      format: document.getElementById("format"),
+      scriptSrc: document.getElementById("scriptSrc"),
+      hostTheme: document.getElementById("hostTheme"),
+      noStorage: document.getElementById("noStorage"),
+      debugMode: document.getElementById("debugMode"),
+      applyBtn: document.getElementById("applyBtn"),
+      clearFreqBtn: document.getElementById("clearFreqBtn"),
+      hostStage: document.getElementById("hostStage"),
+      slotMount: document.getElementById("slotMount"),
+      snippetOutput: document.getElementById("snippetOutput"),
+      diagStorageMode: document.getElementById("diagStorageMode"),
+      diagFreqState: document.getElementById("diagFreqState"),
+      diagLog: document.getElementById("diagLog"),
+    };
+
+    // Hydrate from URL query params if shared
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("id")) els.placementId.value = params.get("id");
+    if (params.get("format")) els.format.value = params.get("format");
+    if (params.get("src")) els.scriptSrc.value = params.get("src");
+    if (params.get("theme")) els.hostTheme.value = params.get("theme");
+    if (params.get("nostorage") === "1") els.noStorage.checked = true;
+
+    function refreshDiagnostics() {
+      const noStorage = els.noStorage.checked;
+      els.diagStorageMode.textContent = noStorage
+        ? "In-Memory Only (Zero Storage)"
+        : "localStorage (_a_freq 24h cap)";
+
+      try {
+        const raw = localStorage.getItem("_a_freq");
+        els.diagFreqState.textContent = raw ? raw : "Empty (0 capped campaigns)";
+      } catch (err) {
+        els.diagFreqState.textContent = "Storage blocked by browser";
+      }
+    }
+
+    function renderPlayground() {
+      const id = els.placementId.value.trim() || "YOUR_PLACEMENT_ID";
+      const format = els.format.value;
+      const src = els.scriptSrc.value.trim() || "./content.js";
+      const theme = els.hostTheme.value;
+      const noStorage = els.noStorage.checked;
+      const debug = els.debugMode.checked;
+
+      // Sync URL params for easy sharing
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("id", id);
+      nextUrl.searchParams.set("format", format);
+      nextUrl.searchParams.set("src", src);
+      nextUrl.searchParams.set("theme", theme);
+      noStorage ? nextUrl.searchParams.set("nostorage", "1") : nextUrl.searchParams.delete("nostorage");
+      window.history.replaceState({}, "", nextUrl);
+
+      // Update host theme
+      els.hostStage.className = `host-stage theme-${theme}`;
+
+      // Build placement container
+      els.slotMount.innerHTML = "";
+      const slot = document.createElement("div");
+      slot.setAttribute("data-placement-id", id);
+      slot.setAttribute("data-asynch-format", format);
+      if (noStorage) slot.setAttribute("data-no-storage", "true");
+      if (debug) slot.setAttribute("data-asynch-debug", "true");
+      els.slotMount.appendChild(slot);
+
+      // Update copy-paste snippet preview
+      const attrs = [
+        `data-placement-id="${id}"`,
+        `data-asynch-format="${format}"`,
+        noStorage ? `data-no-storage="true"` : null,
+      ].filter(Boolean).join("\n  ");
+
+      els.snippetOutput.textContent = `<div\n  ${attrs}\n></div>\n<script src="${src}" defer><\/script>`;
+
+      // Remove any previously injected SDK script and reload fresh
+      const oldScript = document.getElementById("asynch-sdk-script");
+      if (oldScript) oldScript.remove();
+
+      const script = document.createElement("script");
+      script.id = "asynch-sdk-script";
+      const cacheBuster = src.includes("?") ? `&t=${Date.now()}` : `?t=${Date.now()}`;
+      script.src = `${src}${cacheBuster}`;
+      script.defer = true;
+
+      script.onload = () => {
+        els.diagLog.textContent = `[${new Date().toLocaleTimeString()}] Loaded ${src} for placement "${id}" (${format}, theme=${theme}, noStorage=${noStorage}).`;
+        refreshDiagnostics();
+      };
+
+      script.onerror = () => {
+        els.diagLog.textContent = `[${new Date().toLocaleTimeString()}] Failed to load "${src}". Check that you are serving via HTTP (e.g. npx serve .) and that content.js exists.`;
+        refreshDiagnostics();
+      };
+
+      document.body.appendChild(script);
+      refreshDiagnostics();
+    }
+
+    els.applyBtn.addEventListener("click", renderPlayground);
+    els.hostTheme.addEventListener("change", () => {
+      els.hostStage.className = `host-stage theme-${els.hostTheme.value}`;
+    });
+    els.clearFreqBtn.addEventListener("click", () => {
+      localStorage.removeItem("_a_freq");
+      refreshDiagnostics();
+      els.diagLog.textContent = `[${new Date().toLocaleTimeString()}] Cleared _a_freq from localStorage.`;
+    });
+
+    renderPlayground();
+  </script>
+</body>
+</html>
