@@ -37,8 +37,8 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 
 1. Clone this repository:
    ```bash
-   git clone (https://github.com/Salman-Dev-Coder/AsynchAds-SDK-Playground.git)
-   cd AsynchAds-SDK-Playground
+   git clone (https://github.com/AsynchAds/client-script.git)
+   cd client-script
    ```
 2. Serve the folder over HTTP (required so `fetch()` and relative `./styles.css` resolve cleanly):
    ```bash
