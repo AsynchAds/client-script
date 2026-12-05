@@ -1,6 +1,3 @@
-                                                      (DEMO)Sponsored 
-[![Sponsor](https://cdn.asynchads.com/nl/banner/pl_14209da139eb01a293dfd6a1.png)](https://cdn.asynchads.com/nl/click/pl_14209da139eb01a293dfd6a1)
-
 # &lt;Asynch&gt; Ads — Client SDK
 
 The official lightweight (~4.5KB Brotli), zero-cookie client SDK and local test playground for AsynchAds — privacy-first ad-serving infrastructure for direct sponsorships across developer blogs, documentation sites, newsletters, and GitHub READMEs.
@@ -46,6 +43,9 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
    # or: python3 -m http.server 8080
    ```
 3. Open `http://localhost:8080/playground.html`, enter a test Placement ID from(https://server.asynchads.com), and click **Apply & Reload**.
+
+## Sponsors(DEMO)
+[![Sponsor](https://cdn.asynchads.com/nl/banner/pl_14209da139eb01a293dfd6a1.png)](https://cdn.asynchads.com/nl/click/pl_14209da139eb01a293dfd6a1)
 
 ## Contributing
 
