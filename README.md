@@ -47,7 +47,7 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 ## Sponsors(DEMO)
 [![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
 
-[**Gjahdwudw** — Sponser will look this---Beautifull →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
+[**Sample Sponser** — Your sponsor placement looks this clean →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
 
 ## Contributing
 
