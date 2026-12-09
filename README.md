@@ -45,9 +45,12 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 3. Open `http://localhost:8080/playground.html`, enter a test Placement ID from(https://server.asynchads.com), and click **Apply & Reload**.
 
 ## Sponsors(DEMO)
+[![Sponsor](https://cdn.asynchads.com/nl/img/pl_90092ae99bfee101f939.png)](https://cdn.asynchads.com/nl/click/pl_90092ae99bfee101f939)
+
 [![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
 
 [**Sample Sponser** — Your sponsor placement looks this clean →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
+
 
 ## Contributing
 
