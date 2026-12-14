@@ -1,4 +1,4 @@
-# &lt;Asynch&gt; Ads — Client SDK
+# $\color{#22c55e}{\text{<}}$Asynch$\color{#22c55e}{\text{>}}$ Ads — Client SDK
 
 The official lightweight (~4.5KB Brotli), zero-cookie client SDK and local test playground for AsynchAds — privacy-first ad-serving infrastructure for direct sponsorships across developer blogs, documentation sites, newsletters, and GitHub READMEs.
 
