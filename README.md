@@ -54,8 +54,6 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 Pull requests improving browser compatibility, framework wrappers (React, Next.js, Astro, Vue), ad-blocker resilience, and edge-case test coverage are welcome!
 
 - **Core Maintainer:** [@Salman-Dev-Coder](https://github.com/Salman-Dev-Coder)
-- **SDK & Testing Collaborator:** [@rayhankhilji](https://github.com/rayhankhilji) (fixed 24-hour frequency window & `data-no-storage` in-memory mode)
-
 
 ## License
 MIT License — free to inspect and audit.
