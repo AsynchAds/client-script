@@ -1,5 +1,15 @@
 Copyright (c) 2026 AsynchAds. All Rights Reserved.
 
-Permission is granted solely to view and audit this source code for security and privacy verification, and to load the unmodified script from official AsynchAds servers for use with an active AsynchAds account.
+1. Permitted Use
+Permission is granted solely to:
+(a) View and audit this source code for security and privacy verification; and
+(b) Load the unmodified script directly from official AsynchAds servers (cdn.asynchads.com) on websites or properties associated with an active AsynchAds account.
 
-No other rights are granted. Without prior written permission from AsynchAds, you may not copy, modify, fork, redistribute, sublicense, self-host, or use any portion of this code to build competing or derivative products.
+2. Restrictions
+Except as expressly permitted above, you may not copy, modify, fork, merge, publish, distribute, sublicense, sell, self-host, proxy, or use any portion of this software, its architecture, or the AsynchAds name, logo, and brand assets to build competing or derivative products without prior written permission from AsynchAds.
+
+3. Enforcement
+Any unauthorized use, reproduction, or infringement of this software or intellectual property terminates your permission immediately and may result in DMCA takedown notices, account suspension, and legal action to the fullest extent permitted by applicable law.
+
+4. Disclaimer
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL ASYNCHADS OR ITS MAINTAINERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
