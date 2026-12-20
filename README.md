@@ -1,4 +1,4 @@
-# AsynchAds™ — Client SDK
+# AsynchAds — Client SDK
 
 The official lightweight (~4.5KB Brotli), zero-cookie client SDK and local test playground for AsynchAds — privacy-first ad-serving infrastructure for direct sponsorships across developer blogs, documentation sites, newsletters, and GitHub READMEs.
 
@@ -54,5 +54,9 @@ Pull requests improving browser compatibility, framework wrappers (React, Next.j
 
 - **Core Maintainer:** [@Salman-Dev-Coder](https://github.com/Salman-Dev-Coder)
 
-## License
-MIT License — free to inspect and audit.
+## Copyright & Terms of Use
+
+**© 2026 AsynchAds. All Rights Reserved.**
+
+This repository is made public strictly for transparency, security auditing, and privacy verification. The source code, **AsynchAds™** name, logo, and brand assets are proprietary to AsynchAds. Copying, modifying, redistributing, or using this code to build derivative services is strictly prohibited without prior written permission.
+
