@@ -1,4 +1,4 @@
-// Copyright 2026 AsynchAds. All rights reserved.
+//© 2026 AsynchAds. All Rights Reserved.
 
 (function () {
   if (window.__asynchads_initialized) return;
@@ -579,4 +579,4 @@
   window.hydrateComponent = hydrateComponent;
 })();
 
-// Copyright 2026 AsynchAds. All rights reserved.
+//© 2026 AsynchAds. All Rights Reserved.
