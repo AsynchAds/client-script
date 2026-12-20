@@ -41,15 +41,6 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 3. Open `http://localhost:8080/playground.html`, enter a test Placement ID from [server.asynchads.com](https://server.asynchads.com), and click **Apply & Reload**.
 
 ## Sponsors(DEMO)
-[![Sponsor](https://cdn.asynchads.com/nl/img/pl_90092ae99bfee101f939.png)](https://cdn.asynchads.com/nl/click/pl_90092ae99bfee101f939)   
-
-
-[**AsynchAds** — A tiny tool to manage your sponsors and promote your own work in one place\. No cookies, no spying on visitors, →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
-
-[![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
-
-## Sponsors
-
 <table align="center">
   <tbody>
     <tr>
@@ -57,6 +48,13 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
     </tr>
   </tbody>
 </table>
+
+[![Sponsor](https://cdn.asynchads.com/nl/img/pl_90092ae99bfee101f939.png)](https://cdn.asynchads.com/nl/click/pl_90092ae99bfee101f939)   
+
+
+[**AsynchAds** — A tiny tool to manage your sponsors and promote your own work in one place\. No cookies, no spying on visitors, →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
+
+[![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
 
 ## Bug Reports & Feedback
 
