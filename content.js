@@ -1,4 +1,9 @@
-//© 2026 AsynchAds. All Rights Reserved.
+/*!
+ * AsynchAds Client SDK v1.0
+ * Copyright © 2026 AsynchAds. All Rights Reserved.
+ * Proprietary & Confidential. Viewing/auditing permitted; copying, modifying,
+ * or redistributing without prior written permission is strictly prohibited.
+ */
 
 (function () {
   if (window.__asynchads_initialized) return;
