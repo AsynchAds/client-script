@@ -53,7 +53,7 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 <table align="center">
   <tbody>
     <tr>
-      <td align="center" valign="top"><a href="https://asynchads.com/" rel="noopener sponsored"><img src="https://www.asynchads.com/favicon.ico" height="48" alt="AsynchAds"><br><strong>AsynchAds</strong><br><sub>HOW IT LOOKS</sub></a></td>
+      <td align="center" valign="top"><a href="https://asynchads.com/" rel="noopener sponsored"><img src="https://www.asynchads.com/favicon.ico" height="48" alt="AsynchAds"><br><strong>AsynchAds</strong><br><sub>Privacy-First Native Ad Server</sub></a></td>
     </tr>
   </tbody>
 </table>
