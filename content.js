@@ -583,5 +583,3 @@
   window.AsynchAdsInit = hydrateComponent;
   window.hydrateComponent = hydrateComponent;
 })();
-
-//© 2026 AsynchAds. All Rights Reserved.
