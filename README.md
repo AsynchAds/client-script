@@ -58,5 +58,7 @@ Pull requests improving browser compatibility, framework wrappers (React, Next.j
 
 **© 2026 AsynchAds. All Rights Reserved.**
 
-This repository is made public strictly for transparency, security auditing, and privacy verification. The source code, **AsynchAds™** name, logo, and brand assets are proprietary to AsynchAds. Copying, modifying, redistributing, or using this code to build derivative services is strictly prohibited without prior written permission.
+This repository is public strictly for security auditing and privacy verification. The source code, **AsynchAds™** name, logo, and brand assets are proprietary to AsynchAds.
+
+Unauthorized copying, modification, redistribution, or use of this code or branding in derivative products is strictly prohibited without prior written permission and will be enforced through DMCA takedowns and legal action. See [LICENSE](./LICENSE) for full terms.
 
