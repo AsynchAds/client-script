@@ -48,6 +48,8 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 
 [![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
 
+<a href="https://cdn.asynchads.com/click/pl_90092ae99bfee101f939?channel=readme"><img src="https://cdn.asynchads.com/card/pl_90092ae99bfee101f939?theme=dark&channel=readme" alt="Sponsored" width="330" style="display:block;max-width:100%;width:330px;height:auto;border:0;padding:12px;border-radius:8px;"></a>
+
 ## Bug Reports & Feedback
 
 Found a browser compatibility quirk or edge case? Open an [Issue](https://github.com/AsynchAds/client-script/issues) to let us know. *(Note: Because this SDK is proprietary software, unsolicited code contributions and forks are not permitted without prior written permission.)*
