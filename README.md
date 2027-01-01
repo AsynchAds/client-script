@@ -50,7 +50,7 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 
 [**PostgreSQL** — The world's most advanced open source database\. →](https://cdn.asynchads.com/click/pl_03676b99e0761405f4bd?channel=readme)
 
-<a href="https://cdn.asynchads.com/click/pl_5e2b4a1c3ba69b191dcc?channel=readme"><img src="https://cdn.asynchads.com/card/pl_5e2b4a1c3ba69b191dcc?theme=dark&channel=readme" alt="Sponsored" width="330" style="display:block;max-width:100%;width:330px;height:auto;border:0;padding:12px;border-radius:8px;"></a>
+<a href="https://cdn.asynchads.com/click/pl_5e2b4a1c3ba69b191dcc?channel=readme"><img src="https://cdn.asynchads.com/card/pl_5e2b4a1c3ba69b191dcc?theme=dark&channel=readme" alt="Sponsored" width="330" height="600" style="display:block;max-width:100%;width:330px;height:600px;border:0;padding:12px;border-radius:8px;"></a>
 
 ## Bug Reports & Feedback
 
