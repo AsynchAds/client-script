@@ -43,14 +43,12 @@ By default, `content.js` uses zero cookies and stores only a local 24-hour campa
 ## Sponsors(DEMO)
 
 [![Sponsor](https://cdn.asynchads.com/nl/img/pl_90092ae99bfee101f939.png)](https://cdn.asynchads.com/nl/click/pl_90092ae99bfee101f939)   
-
-[**AsynchAds** — A tiny tool to manage your sponsors and promote your own work in one place\. No cookies, no spying on visitors, →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
+[**PostgreSQL** — The world's most advanced open source database\. →](https://cdn.asynchads.com/click/pl_03676b99e0761405f4bd?channel=readme)
 
 [![Sponsor](https://cdn.asynchads.com/nl/banner/pl_f39c7f281433e8486d0e.png)](https://cdn.asynchads.com/nl/click/pl_f39c7f281433e8486d0e)
 
-[**PostgreSQL** — The world's most advanced open source database\. →](https://cdn.asynchads.com/click/pl_03676b99e0761405f4bd?channel=readme)
-
 <a href="https://cdn.asynchads.com/click/pl_5e2b4a1c3ba69b191dcc?channel=readme"><img src="https://cdn.asynchads.com/card/pl_5e2b4a1c3ba69b191dcc?theme=dark&channel=readme" alt="Sponsored" width="600" height="250" style="display:block;max-width:100%;width:600px;height:250px;border:0;padding:12px;border-radius:8px;"></a>
+[**AsynchAds** — A tiny tool to manage your sponsors and promote your own work in one place\. No cookies, no spying on visitors, →](https://cdn.asynchads.com/nl/click/pl_00669658c0ff71be1e11)
 
 ## Bug Reports & Feedback
 
